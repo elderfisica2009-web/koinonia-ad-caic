@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Controle Financeiro Koinonia - AD Caic</title>
+  <style>
+    :root {
+      --primary: #114232;
+      --primary-light: #1b5e47;
+      --accent: #d4a338;
+      --bg: #f3f7f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 18px 16px 22px;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.78rem;
+      color: #d1fae5;
+      margin-top: 3px;
+    }
+
+    .btn-sync {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .notice {
+      background: #fefce8;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #713f12;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .summary-card.full {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+
+    .summary-card span {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .summary-card strong {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .summary-card.full strong {
+      font-size: 1.55rem;
+      color: #fde68a;
+    }
+
+    .val-in { color: var(--green); }
+    .val-out { color: var(--red); }
+
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .type-btn {
+      padding: 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .type-btn.active-in {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .type-btn.active-out {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .form-group { margin-bottom: 10px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .actions-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-secondary {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tx-list { list-style: none; }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .tx-item:last-child { border-bottom: none; }
+
+    .tx-info { flex: 1; min-width: 0; }
+
+    .tx-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    .tx-right {
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-amount { font-weight: 700; font-size: 0.95rem; }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .btn-del:hover { color: var(--red); }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 18px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Controle Financeiro Koinonia - AD Caic</h1>
+      <p>Caixa do Departamento • Coord.: Dc. Pedro e Prof. Elder</p>
+    </div>
+    <button class="btn-sync" onclick="carregarDados()">↻ Atualizar</button>
+  </header>
+
+  <div class="container">
+    <div class="notice">
+      <strong>Nota:</strong> Caixa de fluxo e controle do dept° Koinonia
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card full">
+        <span>Saldo Atual em Caixa</span>
+        <strong id="saldoTotal">R$ 0,00</strong>
+      </div>
+      <div class="summary-card">
+        <span>Total Entradas</span>
+        <strong class="val-in" id="totalEntradas">R$ 0,00</strong>
+      </div>
+      <div class="summary-card">
+        <span>Total Saídas</span>
+        <strong class="val-out" id="totalSaidas">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Novo Lançamento</h2>
+      <form id="txForm">
+        <div class="type-toggle">
+          <div class="type-btn active-in" id="btnEntrada" onclick="setTipo('entrada')">+ Entrada</div>
+          <div class="type-btn" id="btnSaida" onclick="setTipo('saida')">- Saída</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="valor">Valor (R$)</label>
+            <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required />
+          </div>
+          <div class="form-group">
+            <label for="data">Data</label>
+            <input type="date" id="data" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" required></select>
+          </div>
+          <div class="form-group">
+            <label for="meio">Meio</label>
+            <select id="meio" required>
+              <option value="Pix">Pix</option>
+              <option value="Espécie">Espécie</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="descricao">Descrição</label>
+          <input type="text" id="descricao" placeholder="Ex.: Contribuição casais ou Lanche da reunião" required />
+        </div>
+
+        <div class="form-group">
+          <label for="responsavel">Responsável</label>
+          <select id="responsavel">
+            <option value="Dc. Pedro">Dc. Pedro</option>
+            <option value="Prof. Elder">Prof. Elder</option>
+            <option value="Tesoureiro(a)">Tesoureiro(a)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary" id="btnSalvar">Salvar na Nuvem</button>
+      </form>
+    </div>
+
+    <div class="actions-bar">
+      <button class="btn-secondary btn-whatsapp" onclick="copiarResumoWhatsApp()">Copiar Resumo WhatsApp</button>
+      <button class="btn-secondary" onclick="exportarCSV()">Exportar Planilha (CSV)</button>
+    </div>
+
+    <div class="panel">
+      <h2>Histórico Compartilhado</h2>
+      <div class="filters">
+        <select id="filtroTipo" onchange="renderizar()">
+          <option value="todos">Todos os tipos</option>
+          <option value="entrada">Somente Entradas</option>
+          <option value="saida">Somente Saídas</option>
+        </select>
+        <select id="filtroCategoria" onchange="renderizar()">
+          <option value="todas">Todas categorias</option>
+        </select>
+      </div>
+      <ul class="tx-list" id="listaTx">
+        <li class="empty-msg">Carregando dados da planilha...</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // COLE ABAIXO A URL GERADA PELO GOOGLE APPS SCRIPT (MANTENDO AS ASPAS)
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwYAfbiZ_K0nfX5xf_yf-X8cOJQoYiWB679dDmq_Hql4Ze32ggIEi93jT_fcItcRg0/exec";
+
+    const categoriasPorTipo = {
+      entrada: [
+        "Contribuição mensal",
+        "Doação",
+        "Cantina",
+        "Rifa",
+        "Outros"
+      ],
+      saida: [
+        "Cantina",
+        "Oferta específica",
+        "Coofee Break",
+        "Brindes / Festas / Eventos",
+        "Outros"
+      ]
+    };
+
+    let tipoAtual = "entrada";
+    let lancamentos = [];
+
+    function formatarMoeda(valor) {
+      return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso) return "";
+      const str = String(iso).slice(0, 10);
+      if (!str.includes("-")) return str;
+      const [ano, mes, dia] = str.split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function setTipo(tipo) {
+      tipoAtual = tipo;
+      document.getElementById("btnEntrada").className = "type-btn" + (tipo === "entrada" ? " active-in" : "");
+      document.getElementById("btnSaida").className = "type-btn" + (tipo === "saida" ? " active-out" : "");
+
+      const selectCat = document.getElementById("categoria");
+      selectCat.innerHTML = "";
+      categoriasPorTipo[tipo].forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        selectCat.appendChild(opt);
+      });
+    }
+
+    function popularFiltroCategorias() {
+      const todas = [...new Set([...categoriasPorTipo.entrada, ...categoriasPorTipo.saida])];
+      const sel = document.getElementById("filtroCategoria");
+      todas.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function carregarDados() {
+      if (URL_SCRIPT.includes("COLE_AQUI")) {
+        document.getElementById("listaTx").innerHTML =
+          '<li class="empty-msg">Configure a URL do Apps Script no código para conectar à planilha.</li>';
+        return;
+      }
+
+      try {
+        mostrarToast("Sincronizando com a planilha...");
+        const resp = await fetch(URL_SCRIPT);
+        lancamentos = await resp.json();
+        renderizar();
+      } catch (err) {
+        mostrarToast("Erro ao carregar dados. Verifique a conexão.");
+      }
+    }
+
+    document.getElementById("txForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (URL_SCRIPT.includes("COLE_AQUI")) {
+        alert("Cole primeiro o link do Apps Script na variável URL_SCRIPT.");
+        return;
+      }
+
+      const valor = parseFloat(document.getElementById("valor").value);
+      if (isNaN(valor) || valor <= 0) return;
+
+      const btn = document.getElementById("btnSalvar");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      const novo = {
+        acao: "adicionar",
+        id: Date.now(),
+        tipo: tipoAtual,
+        valor: valor,
+        data: document.getElementById("data").value,
+        categoria: document.getElementById("categoria").value,
+        meio: document.getElementById("meio").value,
+        descricao: document.getElementById("descricao").value.trim(),
+        responsavel: document.getElementById("responsavel").value
+      };
+
+      try {
+        await fetch(URL_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(novo)
+        });
+
+        document.getElementById("valor").value = "";
+        document.getElementById("descricao").value = "";
+        mostrarToast("Enviado! Atualizando caixa...");
+        setTimeout(carregarDados, 1200);
+      } catch (err) {
+        mostrarToast("Erro ao salvar. Tente novamente.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar na Nuvem";
+      }
+    });
+
+    async function removerLancamento(id) {
+      if (!confirm("Deseja excluir este lançamento da planilha para todos?")) return;
+
+      try {
+        mostrarToast("Excluindo...");
+        await fetch(URL_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ acao: "excluir", id: id })
+        });
+        mostrarToast("Exclusão enviada! Atualizando...");
+        setTimeout(carregarDados, 1200);
+      } catch (err) {
+        mostrarToast("Erro ao excluir.");
+      }
+    }
+
+    function renderizar() {
+      let totalIn = 0;
+      let totalOut = 0;
+
+      lancamentos.forEach(item => {
+        if (item.tipo === "entrada") totalIn += Number(item.valor);
+        else totalOut += Number(item.valor);
+      });
+
+      const saldo = totalIn - totalOut;
+      document.getElementById("totalEntradas").textContent = formatarMoeda(totalIn);
+      document.getElementById("totalSaidas").textContent = formatarMoeda(totalOut);
+      document.getElementById("saldoTotal").textContent = formatarMoeda(saldo);
+
+      const filtroTipo = document.getElementById("filtroTipo").value;
+      const filtroCat = document.getElementById("filtroCategoria").value;
+
+      const filtrados = lancamentos.filter(item => {
+        const okTipo = filtroTipo === "todos" || item.tipo === filtroTipo;
+        const okCat = filtroCat === "todas" || item.categoria === filtroCat;
+        return okTipo && okCat;
+      });
+
+      const lista = document.getElementById("listaTx");
+      lista.innerHTML = "";
+
+      if (filtrados.length === 0) {
+        lista.innerHTML = '<li class="empty-msg">Nenhum lançamento encontrado.</li>';
+        return;
+      }
+
+      filtrados.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "tx-item";
+        const sinal = item.tipo === "entrada" ? "+" : "-";
+        const classeCor = item.tipo === "entrada" ? "val-in" : "val-out";
+
+        li.innerHTML = `
+          <div class="tx-info">
+            <div class="tx-title">${item.descricao}</div>
+            <div class="tx-meta">
+              <span class="badge">${item.categoria}</span>
+              ${formatarDataBR(item.data)} • ${item.meio} • ${item.responsavel}
+            </div>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amount ${classeCor}">${sinal} ${formatarMoeda(item.valor)}</span>
+            <button class="btn-del" title="Excluir" onclick="removerLancamento(${item.id})">&times;</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    function copiarResumoWhatsApp() {
+      let totalIn = 0;
+      let totalOut = 0;
+      lancamentos.forEach(i => i.tipo === "entrada" ? totalIn += Number(i.valor) : totalOut += Number(i.valor));
+      const saldo = totalIn - totalOut;
+
+      const hoje = new Date().toLocaleDateString("pt-BR");
+      let texto = `*CONTROLE FINANCEIRO KOINONIA - AD CAIC*\n`;
+      texto += `_(Caixa do Departamento • Atualizado em ${hoje})_\n\n`;
+      texto += `✅ *Entradas:* ${formatarMoeda(totalIn)}\n`;
+      texto += `🔻 *Saídas:* ${formatarMoeda(totalOut)}\n`;
+      texto += `💰 *Saldo em Caixa:* ${formatarMoeda(saldo)}\n\n`;
+
+      if (lancamentos.length > 0) {
+        texto += `*Últimas movimentações:*\n`;
+        lancamentos.slice(0, 5).forEach(i => {
+          const s = i.tipo === "entrada" ? "+" : "-";
+          texto += `• ${formatarDataBR(i.data)} - ${i.descricao} (${i.categoria}): *${s} ${formatarMoeda(i.valor)}*\n`;
+        });
+      }
+
+      navigator.clipboard.writeText(texto).then(() => {
+        mostrarToast("Resumo copiado para o WhatsApp!");
+      }).catch(() => {
+        alert(texto);
+      });
+    }
+
+    function exportarCSV() {
+      if (lancamentos.length === 0) {
+        mostrarToast("Não há dados para exportar.");
+        return;
+      }
+      let csv = "ID;Tipo;Valor;Data;Categoria;Meio;Descricao;Responsavel\n";
+      lancamentos.forEach(i => {
+        const valorFormatado = Number(i.valor).toFixed(2).replace(".", ",");
+        csv += `${i.id};${i.tipo.toUpperCase()};${valorFormatado};${formatarDataBR(i.data)};${i.categoria};${i.meio};"${String(i.descricao).replace(/"/g, '""')}";${i.responsavel}\n`;
+      });
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `controle-koinonia-ad-caic-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("data").value = new Date().toISOString().slice(0, 10);
+    setTipo("entrada");
+    popularFiltroCategorias();
+    carregarDados();
+  </script>
+</body>
+</html>
